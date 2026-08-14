@@ -98,3 +98,15 @@ reqs
 filesystem
 CRR
 SRR
+microservices
+YAML
+whitespace
+heredoc
+stdout
+PWD
+multiline
+tiering
+datacenter
+datacenters
+ie
+EventBridge
