@@ -110,3 +110,11 @@ datacenter
 datacenters
 ie
 EventBridge
+localhost
+frontend
+backend
+Nginx
+Vite
+CloudTrail
+CORS
+tldr

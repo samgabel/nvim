@@ -57,6 +57,19 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+-- Disable line numbers in Noice buffers (`:messages`)
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("NoiceCleanUI", { clear = true }),
+    pattern = "noice",
+    callback = function(args)
+        vim.schedule(function()
+            local win = vim.fn.bufwinid(args.buf)
+            vim.wo[win].number = false         -- Show absolute line numbers
+            vim.wo[win].relativenumber = false -- Show relative line numbers
+        end)
+    end
+})
+
 -- Reload buffers changed on disk (e.g. external edits / chezmoi apply)
 vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave", "BufEnter", "TabEnter" }, {
     group = vim.api.nvim_create_augroup("CheckTimeReload", { clear = true }),
