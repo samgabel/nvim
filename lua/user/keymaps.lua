@@ -283,7 +283,7 @@ return {
             },
             {
                 "<leader>fc",
-                "<CMD>lua Snacks.picker.todo_comments({ keywords = { 'TODO', 'FIX', 'FIXME' } })<CR>",
+                "<CMD>lua Snacks.picker.todo_comments({ keywords = { 'TODO', 'FIX', 'FIXME' }, hidden = true })<CR>",
                 desc = "Todo",
                 icon = { icon = icons.misc.Time, color = "cyan" },
             },
