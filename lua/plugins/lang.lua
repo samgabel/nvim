@@ -2,31 +2,43 @@ return {
 
 
 
--- -- ========================================================================================
--- -- MARKDOWN -> GRAPHICS
--- -- ========================================================================================
---     {
---         "MeanderingProgrammer/render-markdown.nvim",
---         event = "VeryLazy",
---         dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
---         config = function()
---             require("render-markdown").setup({
---                 completions = {
---                     lsp = {
---                         enabled = true
---                     },
---                 }
---             })
---         end
---     },
+-- ========================================================================================
+-- MARKDOWN
+-- ========================================================================================
+    {
+        -- {
+        --     -- Markdown file graphics
+        --     "MeanderingProgrammer/render-markdown.nvim",
+        --     event = "VeryLazy",
+        --     dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
+        --     config = function()
+        --         require("render-markdown").setup({
+        --             completions = {
+        --                 lsp = {
+        --                     enabled = true
+        --                 },
+        --             }
+        --         })
+        --     end
+        -- },
+        {
+            -- Markdown table formatting (:TableTidyAll)
+            "timantipov/md-table-tidy.nvim",
+            ft = "markdown",
+            config = function()
+                require("md-table-tidy").setup()
+            end
+        },
+    },
 
 
 
 -- ========================================================================================
--- CHEZMOI -> HIGHLIGHT/PICKER-LIST
+-- CHEZMOI
 -- ========================================================================================
     {
         {
+            -- Syntax and highlighting
             "alker0/chezmoi.vim",
             init = function()
                 vim.g["chezmoi#use_tmp_buffer"] = 1
@@ -34,6 +46,7 @@ return {
             end,
         },
         {
+            -- Picker list and editing/apply
             "xvzc/chezmoi.nvim",
             cmd = { "ChezmoiEdit", "ChezmoiList" },
             dependencies = { 'nvim-lua/plenary.nvim' },
@@ -46,14 +59,16 @@ return {
 
 
 -- ========================================================================================
--- YAML -> SCHEMASTORE/HELM
+-- YAML
 -- ========================================================================================
     {
         {
+            -- Schemastore catalog for yamlls
             "b0o/schemastore.nvim",
             ft = "yaml",
         },
         {
+            -- Syntax for helm templates
             "towolf/vim-helm",
             ft = "helm"
         }
