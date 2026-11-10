@@ -72,6 +72,14 @@ return {
             -- https://github.com/nvim-neo-tree/neo-tree.nvim/wiki/Recipes#handle-rename-or-move-file-event
         },
         config = function()
+            local hidden_cursor = "n-v-c-sm:block-Cursor,i-ci:ver30-Cursor-blinkwait300-blinkon200-blinkoff150,r-cr-o:hor20-Cursor"
+            local default_cursor = vim.o.guicursor
+            -- vim.api.nvim_set_hl(0, "NeoTreeCursorLine", {
+            --     bg = "NONE",          -- Clears the colored bar background
+            --     underline = true,     -- Adds a solid underline
+            --     bold = true,
+            --     fg = "#89B4FA"        -- Optional: Sets the text/underline color
+            -- })
             require("neo-tree").setup({
                 window = {
                     mappings = {
@@ -79,7 +87,6 @@ return {
                         ["O"] = "focus_preview",
                         ["s"] = "none",
                         ["S"] = "none",
-                        -- TODO: figure out why this isn't working
                         ["<C-x>"] = "open_split",
                         ["<C-v>"] = "open_vsplit",
                         ["f"] = "open",
@@ -178,6 +185,50 @@ return {
                         },
                     },
                 },
+                event_handlers = {
+                    {
+                        event = "neo_tree_buffer_enter",
+                        handler = function()
+                            vim.opt.guicursor = hidden_cursor
+                            vim.cmd 'highlight! Cursor blend=100'
+                        end
+                    },
+                    {
+                        event = "neo_tree_buffer_leave",
+                        handler = function()
+                            vim.opt.guicursor = default_cursor
+                            vim.cmd 'highlight! Cursor guibg=#5f87af blend=0'
+                        end
+                    },
+                    {
+                        event = "neo_tree_popup_buffer_enter",
+                        handler = function()
+                            vim.opt.guicursor = default_cursor
+                            vim.cmd 'highlight! Cursor guibg=#5f87af blend=0'
+                        end
+                    },
+                    {
+                        event = "neo_tree_popup_buffer_leave",
+                        handler = function()
+                            vim.opt.guicursor = hidden_cursor
+                            vim.cmd 'highlight! Cursor blend=100'
+                        end
+                    },
+                    -- {
+                    --     event = "neo_tree_popup_input_ready",
+                    --     handler = function()
+                    --         vim.cmd("stopinsert")
+                    --     end
+                    -- },
+                    {
+                        event = "neo_tree_popup_input_ready",
+                        ---@param args { bufnr: integer, winid: integer }
+                        handler = function(args)
+                            -- map <esc> to enter normal mode (by default closes prompt)
+                            vim.keymap.set("i", "<esc>", vim.cmd.stopinsert, { noremap = true, buffer = args.bufnr })
+                        end
+                    }
+                }
             })
         end
     },
@@ -244,7 +295,6 @@ return {
                         }
                     }
                 }
-                -- TODO: figure out how to get telescope to send loclist and quickfix to trouble with (selected)<C-q> (all)<M-q>
             })
         end
     },
