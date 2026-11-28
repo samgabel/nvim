@@ -24,7 +24,7 @@ function M.start()
     if get_pane_id() then return end
     local pwd = vim.fn.getcwd()
     pane_id = vim.trim(vim.fn.system(string.format(
-        "tmux split-window -d -P -F '#{pane_id}' %s 'cd \"%s\" && eval \"$(mise activate zsh)\" && %s'",
+        "tmux split-window -d -P -F '#{pane_id}' %s 'cd \"%s\" && mise exec -- %s'",
         tmux_opts,
         pwd,
         opencode_cmd
