@@ -53,6 +53,12 @@ function M.config()
 
         picker = {
             enabled = true,
+            config = function(opts)
+                -- A current-position tree occupies the pane where the file should open.
+                if vim.b.neo_tree_position == "current" then
+                    opts.main = vim.tbl_extend("force", opts.main or {}, { current = true })
+                end
+            end,
             sources = {
                 gh_issue = {},
                 gh_pr = {}
