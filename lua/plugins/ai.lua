@@ -17,7 +17,7 @@ return {
             require("opencode.config").opts.server.start = function() provider.start() end
             -- rex only: also open the pane whenever a prompt or command is sent
             if provider.setup then provider.setup() end
-            -- stacked diff for edit requests (rex also zooms nvim while it's open)
+            -- side-by-side diff for edit requests (rex also zooms nvim while it's open)
             require("user.opencode.diff").setup(provider)
         end
     }

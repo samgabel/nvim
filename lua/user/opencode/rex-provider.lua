@@ -93,7 +93,8 @@ function M.show(session_id)
     M.start(session_id)
 end
 
-local zoomed_for_diff = false
+local diff_active = false     -- a diff is waiting for an answer
+local zoomed_for_diff = false -- the zoom is ours to undo
 
 local function is_nvim_zoomed()
     local res = rex({ "window", "inspect", "--json" })
@@ -103,18 +104,33 @@ local function is_nvim_zoomed()
         or window.tiled_zoomed_block_id == vim.env.REX_BLOCK
 end
 
--- give a diff the whole window
-function M.diff_open()
-    rex({ "block", "focus", vim.env.REX_BLOCK })
-    if is_nvim_zoomed() then return end -- zoomed by hand: leave it that way
+local function zoom_nvim()
+    if is_nvim_zoomed() then return end -- if zoomed by hand, leave it that way
     zoomed_for_diff = rex({ "block", "zoom", "--block", vim.env.REX_BLOCK, "--on" }).code == 0
 end
 
+-- give a diff the whole window
+function M.diff_open()
+    diff_active = true
+    rex({ "block", "focus", vim.env.REX_BLOCK })
+    zoom_nvim()
+end
+
 function M.diff_close()
-    if not zoomed_for_diff then return end
-    rex({ "block", "zoom", "--block", vim.env.REX_BLOCK, "--off" })
+    diff_active = false
+    -- unzooming also takes focus, so skip it if the zoom is already gone
+    if zoomed_for_diff and is_nvim_zoomed() then
+        rex({ "block", "zoom", "--block", vim.env.REX_BLOCK, "--off" })
+    end
     zoomed_for_diff = false
 end
+
+-- rex drops the zoom when focus moves away (e.g. after switching sessions)
+vim.api.nvim_create_autocmd("FocusGained", {
+    callback = function()
+        if diff_active then zoom_nvim() end
+    end,
+})
 
 -- the background service is almost always running, so `server.start` rarely
 -- fires. Every prompt and command resolves a session first, so hook that.
@@ -134,7 +150,7 @@ function M.setup()
     end
 end
 
--- clean up rex block on nvim exit [reload test]
+-- clean up rex block on nvim exit
 vim.api.nvim_create_autocmd("VimLeavePre", {
     callback = function() pcall(M.stop) end,
 })
