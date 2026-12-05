@@ -8,17 +8,17 @@ return {
 -- ========================================================================================
     {
         "NickvanDyke/opencode.nvim",
-        dependencies = { "folke/snacks.nvim" },
         event = "VeryLazy",
         config = function()
-            local tmux = require("user.opencode.tmux-provider")
-            -- `server.stop`/`server.toggle` were removed upstream (commit a7c4dd7);
-            -- only `port` and `start` are honored now. Toggle is handled in user-land
-            -- via the tmux provider (see keymaps `<leader>ht`).
-            require("opencode.config").opts.server = {
-                port = tmux.port,
-                start = tmux.start,
-            }
+            local provider = require("user.opencode.rex-provider")
+            -- `server.stop`/`server.toggle`/`server.port` were removed upstream;
+            -- OpenCode v2 is discovered through its background service. Toggle is
+            -- handled in user-land via the provider (see keymaps `<leader>ht`).
+            require("opencode.config").opts.server.start = function() provider.start() end
+            -- rex only: also open the pane whenever a prompt or command is sent
+            if provider.setup then provider.setup() end
+            -- stacked diff for edit requests (rex also zooms nvim while it's open)
+            require("user.opencode.diff").setup(provider)
         end
     }
 

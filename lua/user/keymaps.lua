@@ -435,7 +435,7 @@ return {
             },
             {
                 "<leader>ht",
-                "<CMD>lua require('user.opencode.tmux-provider').toggle()<CR>",
+                "<CMD>lua require('user.opencode.rex-provider').toggle()<CR>",
                 desc = "Toggle Opencode",
                 icon = { icon = icons.misc.Robot, color = "red" },
             },
