@@ -3,6 +3,72 @@ local M = {}
 
 local diff_wins = {} -- proposed-change window of each open diff -> { request = id }
 
+-- OpenCode sometimes strips the common indentation from a preview hunk.
+-- Only put it back if the original lines agree on the exact missing prefix.
+local function restore_hunk(lines, first, last, source, row)
+    local prefix
+    local start = row
+    for i = first, last do
+        local kind, body = lines[i]:sub(1, 1), lines[i]:sub(2)
+        if kind == " " or kind == "-" then
+            local original = source[row]
+            if not original then return end
+            if body ~= "" then
+                local indent = original:sub(1, #original - #body)
+                if not indent:match("^[ \t]+$") or indent .. body ~= original then return end
+                if prefix and prefix ~= indent then return end
+                prefix = indent
+            elseif not original:match("^[ \t]*$") then
+                return
+            end
+            row = row + 1
+        end
+    end
+    if not prefix then return end
+
+    row = start
+    for i = first, last do
+        local kind = lines[i]:sub(1, 1)
+        if kind == " " or kind == "-" then
+            lines[i] = kind .. source[row]
+            row = row + 1
+        elseif kind == "+" and #lines[i] > 1 then
+            lines[i] = "+" .. prefix .. lines[i]:sub(2)
+        end
+    end
+    return true
+end
+
+local function preview_event(event, preview)
+    if not preview or not preview.filepath then return event end
+    local path = vim.fn.fnamemodify(preview.filepath, ":p")
+    local buf = vim.fn.bufnr(path)
+    local source
+    if buf ~= -1 and vim.api.nvim_buf_is_loaded(buf) then
+        source = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    elseif vim.fn.filereadable(path) == 1 then
+        source = vim.fn.readfile(path)
+    else
+        return event
+    end
+
+    local lines = vim.split(preview.diff, "\n", { plain = true })
+    -- Walk backwards so the end of each hunk is known when we reach its header.
+    local last, changed = #lines, false
+    for i = #lines, 1, -1 do
+        local start = lines[i]:match("^@@ %-(%d+)[, ]")
+        if start then
+            if restore_hunk(lines, i + 1, last, source, tonumber(start)) then changed = true end
+            last = i - 1
+        end
+    end
+    if changed then
+        event = vim.deepcopy(event)
+        event.data.metadata.files[1].patch = table.concat(lines, "\n")
+    end
+    return event
+end
+
 -- `dp`/`do` reject the request but leave the diff open to pick hunks from
 local function keep_open_on(key, entry)
     local map = vim.fn.maparg(key, "n", false, true)
@@ -46,10 +112,12 @@ function M.setup(provider)
 
     local function open_diff(event)
         local tab = vim.api.nvim_get_current_tabpage()
-        local promise = diff(event)
+        local promise = diff(preview_event(event, edits.preview(event)))
         -- only a request that produced a preview leaves us in a new diff tab
         if vim.api.nvim_get_current_tabpage() == tab then return promise end
 
+        -- diffpatch has now named and typed the proposed buffer; draw its winbar
+        require("user.breadcrumbs").get_winbar()
         local first = not next(diff_wins)
         local entry = { request = event.data.id }
         diff_wins[vim.api.nvim_get_current_win()] = entry

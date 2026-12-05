@@ -17,6 +17,12 @@ return {
             require("opencode.config").opts.server.start = function() provider.start() end
             -- rex only: also open the pane whenever a prompt or command is sent
             if provider.setup then provider.setup() end
+            -- answer generic permission prompts in opencode; keep edit diffs in nvim
+            vim.api.nvim_clear_autocmds({
+                group = "OpencodePermissions",
+                event = "User",
+                pattern = "OpencodeEvent:permission.asked",
+            })
             -- side-by-side diff for edit requests (rex also zooms nvim while it's open)
             require("user.opencode.diff").setup(provider)
         end
