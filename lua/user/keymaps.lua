@@ -132,13 +132,13 @@ return {
             },
             {
                 "glj",
-                "<CMD>lua vim.diagnostic.jump({ count = 1 })<CR>",
+                "<CMD>lua vim.diagnostic.jump({ count = 1 })<CR>zz",
                 desc = "Diagnostic Next",
                 icon = { icon = icons.ui.BoldArrowRight, color = "orange" },
             },
             {
                 "glk",
-                "<CMD>lua vim.diagnostic.jump({ count = -1 })<CR>",
+                "<CMD>lua vim.diagnostic.jump({ count = -1 })<CR>zz",
                 desc = "Diagnostic Prev",
                 icon = { icon = icons.ui.BoldArrowLeft, color = "orange" },
             },
