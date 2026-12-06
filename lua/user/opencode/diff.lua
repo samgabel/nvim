@@ -69,6 +69,50 @@ local function preview_event(event, preview)
     return event
 end
 
+-- buffers opened on a file that didn't exist yet (e.g. the target of a diff for a
+-- new file), until they are read or written
+local new_bufs = {}
+
+-- `:checktime` without its "file changed" (W11/W12/W13) confirm prompts. A prompt
+-- blocks nvim, so it would hold up every diff, unseen while opencode is zoomed.
+-- Unmodified buffers reload; a buffer with unsaved changes is kept as is.
+local function checktime()
+    -- W13 ("created after editing started") can't be answered from FileChangedShell,
+    -- so load those files before `:checktime` gets to them
+    for buf in pairs(new_bufs) do
+        new_bufs[buf] = nil
+        if vim.api.nvim_buf_is_loaded(buf) and not vim.bo[buf].modified
+            and vim.uv.fs_stat(vim.api.nvim_buf_get_name(buf))
+        then
+            pcall(vim.api.nvim_buf_call, buf, function() vim.cmd("silent edit!") end)
+        elseif vim.api.nvim_buf_is_valid(buf) then
+            new_bufs[buf] = true
+        end
+    end
+
+    local group = vim.api.nvim_create_augroup("UserOpencodeChecktime", { clear = true })
+    vim.api.nvim_create_autocmd("FileChangedShell", {
+        group = group,
+        callback = function(args)
+            local reason = vim.v.fcs_reason
+            if reason == "conflict" then
+                vim.v.fcs_choice = ""
+                vim.notify(
+                    "opencode: " .. vim.fn.fnamemodify(args.file, ":~:.")
+                        .. " changed on disk, keeping unsaved changes",
+                    vim.log.levels.WARN
+                )
+            elseif reason == "deleted" or reason == "time" then
+                vim.v.fcs_choice = ""
+            else
+                vim.v.fcs_choice = "reload"
+            end
+        end,
+    })
+    pcall(vim.cmd, "checktime")
+    vim.api.nvim_del_augroup_by_id(group)
+end
+
 -- `dp`/`do` reject the request but leave the diff open to pick hunks from
 local function keep_open_on(key, entry)
     local map = vim.fn.maparg(key, "n", false, true)
@@ -146,12 +190,12 @@ function M.setup(provider)
         pending_open[request] = true
         return require("opencode.promise").new(function(resolve, reject)
             vim.schedule(function()
+                -- the diff is built from the buffer, which may not have reloaded an
+                -- edit that landed just before this request
+                checktime()
                 -- another client may have answered before the diff could open
                 if not pending_open[request] then return resolve(nil) end
                 pending_open[request] = nil
-                -- the diff is built from the buffer, which may not have reloaded an
-                -- edit that landed just before this request
-                vim.cmd("checktime")
                 local ok, promise = pcall(open_diff, event)
                 if not ok then return reject(promise) end
                 promise:next(resolve):catch(reject)
@@ -179,8 +223,15 @@ function M.setup(provider)
     vim.api.nvim_create_autocmd("User", {
         pattern = "OpencodeEvent:session.tool.success",
         callback = function()
-            vim.schedule(function() vim.cmd("checktime") end)
+            vim.schedule(checktime)
         end,
+    })
+
+    vim.api.nvim_create_autocmd("BufNewFile", {
+        callback = function(args) new_bufs[args.buf] = true end,
+    })
+    vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "BufWipeout" }, {
+        callback = function(args) new_bufs[args.buf] = nil end,
     })
 
     -- closed by hand (`q`, `:tabclose`, `:q`); the window is still valid during the event
