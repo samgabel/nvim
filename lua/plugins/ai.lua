@@ -25,6 +25,8 @@ return {
             })
             -- side-by-side diff for edit requests (rex also zooms nvim while it's open)
             require("user.opencode.diff").setup(provider)
+            -- reconnect after the connection drops (sleep, opencode restarts)
+            require("user.opencode.reconnect").setup()
         end
     }
 
