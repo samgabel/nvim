@@ -35,6 +35,22 @@ return {
             cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
             ft = { "markdown" },
             build = ":call mkdp#util#install()"
+        },
+        {
+            -- Obsidian nvim plugin + lsp
+            "obsidian-nvim/obsidian.nvim",
+            ft = "markdown",
+            config = function()
+                require("obsidian").setup({
+                    legacy_commands = false,
+                    workspaces = {
+                        {
+                            name = "vault",
+                            path = "~/Documents/docs/"
+                        }
+                    }
+                })
+            end
         }
     },
 

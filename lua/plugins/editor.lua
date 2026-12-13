@@ -410,6 +410,13 @@ return {
                     fold_all = "z",
                     unfold_all = "Z",
                     hover_symbol = "<S-k>"
+                },
+                providers = {
+                    lsp = {
+                        blacklist_clients = {
+                            "obsidian-ls"
+                        }
+                    }
                 }
             })
         end
