@@ -50,6 +50,18 @@ return {
                 local col = vim.fn.col "." - 1
                 return col == 0 or vim.fn.getline("."):sub(col, col):match "%s"
             end
+            -- shorten text to `max_width` screen columns, ending in "…" when cut
+            local truncate = function(text, max_width)
+                if vim.fn.strdisplaywidth(text) <= max_width then
+                    return text
+                end
+                -- cut by characters, not bytes, so emoji and other multibyte text stay intact
+                local chars = max_width - 1
+                while chars > 0 and vim.fn.strdisplaywidth(vim.fn.strcharpart(text, 0, chars)) > max_width - 1 do
+                    chars = chars - 1
+                end
+                return vim.fn.strcharpart(text, 0, chars) .. "…"
+            end
             local icons = require "user.icons"
             cmp.setup {
                 preselect = cmp.PreselectMode.None, -- turns off preselect for cmp menu (mainly for weird gopls behavior)
@@ -97,6 +109,8 @@ return {
                 formatting = {
                     -- fields = { "abbr", "menu", "kind" },
                     format = function(entry, vim_item)
+                        -- cap label width (30% of the screen, min 20 columns) so the menu never fills the screen
+                        vim_item.abbr = truncate(vim_item.abbr, math.max(20, math.floor(vim.o.columns * 0.3)))
                         vim_item.kind = string.format('%s %s ', icons.kind[vim_item.kind], vim_item.kind) -- these are the cmp window items
                         vim_item.menu = ({
                             nvim_lsp = "",
