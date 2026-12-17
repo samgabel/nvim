@@ -78,6 +78,11 @@ return {
                 group = "Chezmoi",
                 icon = { icon = icons.misc.Chef, color = "orange" },
             },
+            {
+                "<leader>o",
+                group = "Obsidian",
+                icon = { icon = icons.ui.Note, color = "purple" },
+            },
         },
         -- LSPCONFIG --
         {
@@ -444,6 +449,96 @@ return {
                 "<CMD>PerlesRoot<CR>",
                 desc = "Perles",
                 icon = { icon = icons.kind.Reference, color = "red" },
+            },
+        },
+        -- OBSIDIAN --
+        {
+            -- Navigation
+            {
+                "<leader>oo",
+                "<CMD>Obsidian quick_switch<CR>",
+                desc = "Find Note",
+                icon = { icon = icons.ui.FindFile, color = "purple" },
+            },
+            {
+                "<leader>os",
+                "<CMD>Obsidian search<CR>",
+                desc = "Search Vault",
+                icon = { icon = icons.ui.FindText, color = "purple" },
+            },
+            {
+                "<leader>ob",
+                "<CMD>Obsidian backlinks<CR>",
+                desc = "Backlinks",
+                icon = { icon = icons.kind.Reference, color = "cyan" },
+            },
+            {
+                "<leader>ok",
+                "<CMD>Obsidian links<CR>",
+                desc = "Outgoing Links",
+                icon = { icon = icons.kind.Reference, color = "cyan" },
+            },
+            {
+                "<leader>ot",
+                "<CMD>Obsidian tags<CR>",
+                desc = "Tags",
+                icon = { icon = icons.misc.Tag, color = "green" },
+            },
+            {
+                "<leader>op",
+                "<CMD>Obsidian properties<CR>",
+                desc = "Properties",
+                icon = { icon = icons.kind.Property, color = "green" },
+            },
+            -- Note creation
+            {
+                "<leader>on",
+                "<CMD>Obsidian new<CR>",
+                desc = "New Note",
+                icon = { icon = icons.ui.NewFile, color = "yellow" },
+            },
+            {
+                "<leader>oN",
+                "<CMD>Obsidian new_from_template<CR>",
+                desc = "New From Template",
+                icon = { icon = icons.ui.NewFile, color = "orange" },
+            },
+            {
+                "<leader>oT",
+                "<CMD>Obsidian template<CR>",
+                desc = "Insert Template",
+                icon = { icon = icons.kind.Snippet, color = "orange" },
+            },
+            {
+                "<leader>or",
+                "<CMD>Obsidian rename<CR>",
+                desc = "Rename Note",
+                icon = { icon = icons.ui.Pencil, color = "yellow" },
+            },
+            -- Daily notes
+            {
+                "<leader>od",
+                "<CMD>Obsidian today<CR>",
+                desc = "Today",
+                icon = { icon = icons.ui.Calendar, color = "blue" },
+            },
+            {
+                "<leader>oy",
+                "<CMD>Obsidian yesterday<CR>",
+                desc = "Yesterday",
+                icon = { icon = icons.ui.Calendar, color = "azure" },
+            },
+            {
+                "<leader>om",
+                "<CMD>Obsidian tomorrow<CR>",
+                desc = "Tomorrow",
+                icon = { icon = icons.ui.Calendar, color = "azure" },
+            },
+            {
+                "<leader>oD",
+                "<CMD>Obsidian dailies<CR>",
+                desc = "Dailies",
+                icon = { icon = icons.ui.Calendar, color = "grey" },
             },
         },
         -- CHEZMOI --
