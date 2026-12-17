@@ -47,6 +47,13 @@ return {
                     inc_rename = false, -- enables an input dialog for inc-rename.nvim
                     lsp_doc_border = true, -- add a border to hover docs and signature help
                 },
+                views = {
+                    hover = {
+                        size = {
+                            max_width = math.min(120, vim.o.columns - 6)
+                        },
+                    },
+                },
                 routes = {
                     -- Note: %d -> for numbers | %a -> for alphanumeric | (.) -> for any except newline
                     -- Note: adding `+` will extend this for one or more characters, ie: %a+%d+ | (.+)
@@ -100,6 +107,17 @@ return {
                     },
                 }
             }
+            -- keep hover/signature max_width in sync with the terminal width
+            vim.api.nvim_create_autocmd("VimResized", {
+                group = vim.api.nvim_create_augroup("NoiceHoverWidth", { clear = true }),
+                callback = function()
+                    for _, v in ipairs(require("noice.view")._views or {}) do
+                        if v.opts.view == "hover" and v.view._view_opts.size then
+                            v.view._view_opts.size.max_width = math.min(120, vim.o.columns - 6)
+                        end
+                    end
+                end,
+            })
         end
     },
 
