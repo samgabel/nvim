@@ -44,6 +44,9 @@ keymap("v", "K", ":m '<-2<CR>gv=gv", opts("Move lines up"))
 -- PASTING
 keymap("x", "p", [["_dP]], opts("Paste"))
 
+-- MULTICURSOR (nvim 0.13+, see :h multicursor)
+keymap("n", "dQ", function() vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1) end, opts("Clear multicursors"))
+
 -- JOIN LINES
 keymap("n", "J", "mzJ`z", opts("Join lines"))
 
